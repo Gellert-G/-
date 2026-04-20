@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>网课实时转写</title>
+    <style>
+        :root {
+            --bg: #f6f8fb;
+            --panel: #ffffff;
+            --line: #d0d5dd;
+            --text: #101828;
+            --muted: #667085;
+            --primary: #0f766e;
+            --secondary: #155eef;
+            --danger: #b42318;
+        }
+        body {
+            width: 400px;
+            margin: 0;
+            padding: 16px;
+            box-sizing: border-box;
+            font-family: "Segoe UI", "PingFang SC", sans-serif;
+            background: linear-gradient(180deg, #eef6ff 0%, var(--bg) 100%);
+            color: var(--text);
+        }
+        h1 {
+            margin: 0;
+            font-size: 20px;
+        }
+        .subtle {
+            margin-top: 6px;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.5;
+        }
+        .card {
+            margin-top: 12px;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 12px;
+            box-shadow: 0 10px 24px rgba(16, 24, 40, 0.06);
+        }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+        input, textarea, select {
+            width: 100%;
+            box-sizing: border-box;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 13px;
+            background: #fff;
+        }
+        textarea {
+            min-height: 72px;
+            resize: vertical;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        button {
+            width: 100%;
+            margin-top: 8px;
+            padding: 10px 12px;
+            border: none;
+            border-radius: 9px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        #saveBtn, #inspectBtn, #pingBtn, #copyNotesBtn {
+            background: var(--secondary);
+            color: #fff;
+        }
+        #startBtn {
+            background: var(--primary);
+            color: #fff;
+        }
+        #stopBtn {
+            background: var(--danger);
+            color: #fff;
+        }
+        #clearBtn {
+            background: #344054;
+            color: #fff;
+        }
+        #status {
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        .scroll {
+            max-height: 220px;
+            overflow-y: auto;
+            font-size: 12px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+        .scroll p {
+            margin: 0 0 8px;
+        }
+    </style>
+</head>
+<body>
+    <h1>网课实时转写</h1>
+    <div class="subtle">插件抓当前标签页音频，本地 Python Whisper 服务离线识别，不依赖 API Key。</div>
+
+    <div class="card">
+        <label for="backendUrl">本地服务地址</label>
+        <input id="backendUrl" type="text" value="http://127.0.0.1:8765" />
+
+        <div class="grid" style="margin-top: 10px;">
+            <div>
+                <label for="chunkMs">分片时长</label>
+                <select id="chunkMs">
+                    <option value="6000">6 秒</option>
+                    <option value="8000" selected>8 秒</option>
+                    <option value="12000">12 秒</option>
+                </select>
+            </div>
+            <div>
+                <label for="language">语言代码</label>
+                <input id="language" type="text" value="zh" />
+            </div>
+        </div>
+
+        <div style="margin-top: 10px;">
+            <label for="prompt">课堂提示词</label>
+            <textarea id="prompt" placeholder="比如课程名称、老师姓名、专业术语、英文缩写"></textarea>
+        </div>
+
+        <button id="saveBtn">保存设置</button>
+        <button id="pingBtn">检查本地服务</button>
+    </div>
+
+    <div class="card">
+        <button id="inspectBtn">检查当前页面</button>
+        <button id="startBtn">开始实时转写</button>
+        <button id="stopBtn" disabled>停止转写</button>
+        <button id="clearBtn">清空字幕与笔记</button>
+        <div id="status" style="margin-top: 10px;">等待开始</div>
+    </div>
+
+    <div class="card">
+        <label>运行诊断</label>
+        <div id="diagnostics" class="scroll">暂无诊断信息</div>
+    </div>
+
+    <div class="card">
+        <label>实时字幕</label>
+        <div id="transcription" class="scroll">暂无字幕</div>
+    </div>
+
+    <div class="card">
+        <label>课堂笔记</label>
+        <button id="copyNotesBtn">复制笔记</button>
+        <div id="notes" class="scroll">暂无笔记</div>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+</html>
